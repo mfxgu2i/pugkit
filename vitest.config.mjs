@@ -23,7 +23,7 @@ export default defineConfig({
       }
     ]
   },
-  esbuild: {
+  oxc: {
     target: 'node22'
   }
 })
