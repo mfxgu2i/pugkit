@@ -1,6 +1,6 @@
 {
   "name": "create-pugkit-house",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Scaffolding for pugkit projects with the pugkit-house structure",
   "type": "module",
   "license": "MIT",
@@ -30,7 +30,7 @@
   ],
   "dependencies": {
     "cac": "^6.7.14",
-    "degit": "^2.8.4",
+    "degit": "^3.10.1",
     "picocolors": "^1.1.1",
     "prompts": "^2.4.2"
   },
