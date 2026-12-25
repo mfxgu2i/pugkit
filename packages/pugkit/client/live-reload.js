@@ -146,10 +146,12 @@
 
   // 切れたときの再接続はブラウザに任せる。切れていた間の通知は届かないので、
   // 繋ぎ直せたらページごと取り直す
-  var opened = false
+  var dropped = false
+  es.onerror = function () {
+    dropped = true
+  }
   es.onopen = function () {
-    if (opened) fullReload()
-    opened = true
+    if (dropped) fullReload()
   }
 
   // 離れたページは「戻る」用に残され、接続も開いたままになる。同じ相手への接続は

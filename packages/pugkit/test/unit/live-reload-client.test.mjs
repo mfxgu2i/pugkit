@@ -51,6 +51,15 @@ describe('ライブリロードの接続', () => {
     expect(connection.close).toHaveBeenCalledBefore(location.reload)
   })
 
+  it('最初の接続に失敗しても、繋がったら変更を取り直す', () => {
+    const { location, connection } = openPage()
+
+    connection.emit('error')
+    connection.emit('open')
+
+    expect(location.reload).toHaveBeenCalledOnce()
+  })
+
   /** ファイルのダウンロードや mailto でも beforeunload は起きるが、ページは残る */
   it('beforeunload だけでは接続を閉じない', () => {
     const { window, connection } = openPage()
