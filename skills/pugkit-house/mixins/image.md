@@ -9,7 +9,7 @@
 | `imageInfo` `Builder.dir` | pugkit が提供するグローバル |
 | `BREAK_POINTS` | `_templates/_constants.pug` |
 
-`public/` 配下の画像には使えない。変換も縮小もされないため、別 mixin を用意する。
+`public/assets/img/` 配下の画像にも同じ形で使える。変換も縮小もされないので `srcset` は付かず、`widths` を渡すと警告が出る。
 
 ## 呼び出しの形
 

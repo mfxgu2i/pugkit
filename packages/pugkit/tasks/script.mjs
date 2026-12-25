@@ -162,7 +162,7 @@ export async function scriptTask(context, options = {}) {
       keepNames: false,
       external: [],
       plugins: [srcRootPlugin(paths.src)],
-      legalComments: 'none',
+      legalComments: 'eof',
       treeShaking: true,
       minifyWhitespace: !isDevBuild,
       minifySyntax: !isDevBuild

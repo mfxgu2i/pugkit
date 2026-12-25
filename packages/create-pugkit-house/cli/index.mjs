@@ -39,6 +39,11 @@ function log(message) {
   console.log(`${pc.cyan(pc.bold('CREATE-PUGKIT-HOUSE'))} ${pc.dim(`v${pkgVersion()}`)} ${message}`)
 }
 
+function abort(message) {
+  console.error(`${pc.cyan(pc.bold('CREATE-PUGKIT-HOUSE'))} ${pc.dim(`v${pkgVersion()}`)} ${pc.red(message)}`)
+  process.exit(1)
+}
+
 function mkdirp(dir) {
   try {
     fs.mkdirSync(dir, { recursive: true })
@@ -166,6 +171,8 @@ async function main(root, options) {
 
   if (fs.existsSync(cwd)) {
     if (fs.readdirSync(cwd).length > 0) {
+      if (!process.stdin.isTTY) abort('Directory not empty. Specify an empty directory, or run in a terminal to overwrite.')
+
       const { overwrite } = await prompts(questions.overwrite)
       if (!overwrite) {
         process.exit(1)
@@ -195,8 +202,7 @@ async function main(root, options) {
 
     await copySkills(cwd, skills)
   } catch (err) {
-    console.error(`${pc.cyan(pc.bold('CREATE-PUGKIT-HOUSE'))} ${pc.dim(`v${pkgVersion()}`)} ${pc.red(err.message)}`)
-    process.exit(1)
+    abort(err.message)
   }
 
   log('done!')

@@ -62,6 +62,42 @@ describe('buildPageHtml', () => {
     await expect(buildPageHtml(project.path('src/broken.pug'), createContext('development'))).rejects.toThrow()
   })
 
+  it('実行時エラーには、起きたファイルと行を添える', async () => {
+    await project.write({
+      'src/_mixins/_Card.pug': 'mixin Card(item)\n  .card\n    p= item.title.name\n',
+      'src/broken.pug': 'include /_mixins/_Card\n+Card({})\n'
+    })
+
+    const error = await buildPageHtml(project.path('src/broken.pug'), createContext('development')).catch(e => e)
+
+    expect(error.message).toContain(`${project.path('src/_mixins/_Card.pug')}:3`)
+    expect(error.message).toContain('Cannot read properties of undefined')
+  })
+
+  /** 場所を調べる実行では `-` の行をまたぐ JS の意味が変わり、止まらなくなったり別のエラーになったりする */
+  it.each([
+    ['ループが終わらなくなる', '- var i = 0\n- while (i < 3)\n- i++\np= missing.value\n'],
+    ['構文エラーになる', '- var o = {\n- a: 1\n- }\np= missing.value\n']
+  ])('場所を調べられないときは元のエラーを返す: %s', async (_, source) => {
+    await project.write({ 'src/broken.pug': source })
+
+    const error = await buildPageHtml(project.path('src/broken.pug'), createContext('production')).catch(e => e)
+
+    expect(error.message).toBe("Cannot read properties of undefined (reading 'value')")
+  })
+
+  /** compileDebug を常に有効にすると、行間に代入文が挟まってこの2つが変わる */
+  it('「-」の行をまたぐ JS の意味を変えない', async () => {
+    await project.write({
+      'src/inline.pug': "- var x = 'before'\n- if (false)\n- x = 'after'\np= x\n- var o = {\n- a: 1\n- }\np= o.a\n"
+    })
+
+    const html = await buildPageHtml(project.path('src/inline.pug'), createContext('production'))
+
+    expect(html).toContain('<p>before</p>')
+    expect(html).toContain('<p>1</p>')
+  })
+
   // ビルド中に変更が入ったら、古いソースから作った結果は
   // キャッシュにもグラフにも残してはいけない（残ると次の無効化で拾えなくなる）
   it('ビルド中に無効化されたらテンプレートを保存しない', async () => {

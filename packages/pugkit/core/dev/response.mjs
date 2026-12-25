@@ -40,7 +40,7 @@ export function sendHtml(res, status, html, extraHeaders) {
   res.writeHead(status, {
     'Content-Type': 'text/html; charset=utf-8',
     'Content-Length': buf.length,
-    'Cache-Control': 'no-cache',
+    'Cache-Control': 'no-store',
     ...extraHeaders
   })
   res.end(buf)

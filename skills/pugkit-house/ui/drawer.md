@@ -10,6 +10,7 @@ Popover API で開閉させる形もある。採るかどうかは [../SKILL.md]
 
 ```pug
 header.l-header(
+  data-fixed-header
   data-module='drawer'
   data-drawer-media=BREAK_POINTS.md
   data-drawer-inert='main, footer'
@@ -19,6 +20,8 @@ header.l-header(
 ```
 
 マークアップは `_templates/includes/_header.pug`、SCSS は `layouts/_header.scss`、JS は `assets/js/_drawer.js`。ヘッダーの骨格なので、他の部品と違って layouts に置く。層の決め方は [../design/flocss.md](../design/flocss.md) にある。
+
+`data-fixed-header` を外さない。スムーススクロールがこの属性でヘッダーの高さを測るので、外すとアンカーの着地位置がヘッダーに隠れる。仕様は [../scripts/smooth-scroll.md](../scripts/smooth-scroll.md) にある。
 
 JS が書き換えるのは `aria-expanded` と、`data-drawer-inert` が指す要素の `inert` の2つ。見た目は CSS が `:has([aria-expanded='true'])` から引く。初期の `aria-expanded='false'` はマークアップが持つ。分担の規則は [../design/state.md](../design/state.md)、`data-*` でセレクタを渡す形は [../scripts/modules.md](../scripts/modules.md) にある。
 

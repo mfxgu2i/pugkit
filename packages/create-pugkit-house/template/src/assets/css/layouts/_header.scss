@@ -4,21 +4,26 @@
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-header);
-  block-size: var(--header-block-size);
+  align-content: center;
+  min-block-size: var(--header-block-size);
   background-color: var(--color-bg);
   border-block-end: 1px solid var(--color-border);
 
   &__inner {
     display: flex;
-    gap: var(--space-md);
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
     align-items: center;
     justify-content: space-between;
-    block-size: 100%;
   }
 
   &__logo {
     font-size: var(--font-size-xl);
     line-height: var(--line-height-tight);
+
+    @include f.media-breakpoint-down(md) {
+      font-size: var(--font-size-lg);
+    }
   }
 
   &__logo-link {
@@ -28,10 +33,11 @@
 
   &__nav-list {
     display: flex;
-    gap: var(--space-lg);
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
 
     @include f.media-breakpoint-down(md) {
-      gap: var(--space-md);
+      column-gap: var(--space-md);
     }
   }
 

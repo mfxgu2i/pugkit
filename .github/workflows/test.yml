@@ -21,3 +21,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: 配布するパッケージでテンプレートを動かす
+        run: |
+          npm pack --workspace packages/pugkit --pack-destination "$RUNNER_TEMP"
+          cp -R packages/create-pugkit-house/template "$RUNNER_TEMP/site"
+          cd "$RUNNER_TEMP/site"
+          npm install "$RUNNER_TEMP"/pugkit-*.tgz markuplint@4
+
+          # 設定を読めなくても build は既定値で続くので、先に単体で読ませて確かめる
+          node pugkit.config.mjs
+          npm run build
+          npm run check
+
+          npm start &
+          curl --retry 10 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:5555/
