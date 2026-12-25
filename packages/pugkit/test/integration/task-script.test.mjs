@@ -11,14 +11,14 @@ import { createTempProject, createTestBuilder } from '../helpers/project.mjs'
  * metafile のパスは esbuild の作業ディレクトリ基準なので、
  * プロセスの作業ディレクトリとプロジェクトルートが違っても正しく解決できること。
  */
-async function buildScripts(files) {
+async function buildScripts(files, mode = 'development') {
   const project = await createTempProject({
     'package.json': '{"name":"script-graph","type":"module"}',
     'pugkit.config.mjs': 'export default {}\n',
     'src/index.pug': 'doctype html\nhtml\n  body\n    p x\n',
     ...files
   })
-  const builder = await createTestBuilder(project.root, 'development')
+  const builder = await createTestBuilder(project.root, mode)
   await builder.runTask('script')
 
   // 出力先は cacheDir 側で、node_modules の有無で場所が変わる。決め打ちしない
@@ -154,5 +154,21 @@ describe('src を基点にした import', () => {
     })
 
     expect(graph.getAffectedParents(project.path('src/_lib/util.js'))).toEqual([project.path('src/assets/js/main.js')])
+  })
+})
+
+describe('build の圧縮', () => {
+  it('ライセンス表記は残し、ほかのコメントは消す', async () => {
+    const { output } = await buildScripts(
+      {
+        'src/_lib/vendor.js': '/*! (c) vendor MIT */\n// internal note\nexport const tag = "vendor"\n',
+        'src/assets/js/main.js': "import { tag } from '/_lib/vendor.js'\ndocument.title = tag\n"
+      },
+      'production'
+    )
+
+    const out = await readFile(resolve(output, 'assets/js/main.js'), 'utf8')
+    expect(out).toContain('(c) vendor MIT')
+    expect(out).not.toContain('internal note')
   })
 })

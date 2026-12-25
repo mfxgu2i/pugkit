@@ -477,12 +477,12 @@ src/assets/icons/social/x.svg  →  <outDir>/assets/icons.svg#social/x
 
 ### Dev / Build の出力の違い
 
-| 対象   | dev                                           | build                        |
-| ------ | --------------------------------------------- | ---------------------------- |
-| HTML   | リクエスト時ビルド + メモリ配信               | 全ページビルドして書き出し   |
-| CSS    | expanded + ソースマップ                       | minify済み                   |
-| JS     | ソースマップ・`console.*` 保持                | minify済み・`console.*` 削除 |
-| 出力先 | `cacheDir`（既定 `node_modules/.pugkit/dev`） | `outDir`                     |
+| 対象   | dev                                           | build                                              |
+| ------ | --------------------------------------------- | -------------------------------------------------- |
+| HTML   | リクエスト時ビルド + メモリ配信               | 全ページビルドして書き出し                         |
+| CSS    | expanded + ソースマップ                       | minify済み                                         |
+| JS     | ソースマップ・`console.*` 保持                | minify済み・`console.*` 削除・ライセンス表記は保持 |
+| 出力先 | `cacheDir`（既定 `node_modules/.pugkit/dev`） | `outDir`                                           |
 
 > `outDir` は build 専用です。dev は `outDir` に書き込みも読み出しもしないため、dev のソースマップ等が本番成果物に混ざりません。
 
