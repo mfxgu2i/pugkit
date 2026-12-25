@@ -57,6 +57,7 @@
 
   function fullReload() {
     saveScroll()
+    es.close()
     location.reload()
   }
 
@@ -143,15 +144,21 @@
     })
   })
 
-  es.onerror = function () {
-    es.close()
-    setTimeout(function () {
-      saveScroll()
-      location.reload()
-    }, 1000)
+  // 切れたときの再接続はブラウザに任せる。切れていた間の通知は届かないので、
+  // 繋ぎ直せたらページごと取り直す
+  var opened = false
+  es.onopen = function () {
+    if (opened) fullReload()
+    opened = true
   }
 
-  window.addEventListener('beforeunload', function () {
+  // 離れたページは「戻る」用に残され、接続も開いたままになる。同じ相手への接続は
+  // 6本までなので、閉じないと数ページ移動しただけで次のページを取りに行けなくなる。
+  // beforeunload はダウンロードや mailto でも起きるので使わない
+  window.addEventListener('pagehide', function () {
     es.close()
+  })
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) fullReload()
   })
 })()
