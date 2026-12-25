@@ -14,7 +14,7 @@
 レイアウトの `block vars` で `META_DATA` を `metaData` に受け、head で呼ぶ。ページは `block append vars` で値を上書きする。
 
 ```pug
-//- レイアウト
+//- レイアウト（doctype html と include のあと）
 block vars
   - const metaData = META_DATA
 
