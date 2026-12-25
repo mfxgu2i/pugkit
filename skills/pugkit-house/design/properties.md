@@ -9,7 +9,7 @@
 ```scss
 .c-card {
   inline-size: 100%;
-  padding-block: var(--spacing-block-padding);
+  padding-block: var(--section-padding-block);
   padding-inline: var(--container-padding);
   border-block-end: 1px solid var(--color-border);
 }

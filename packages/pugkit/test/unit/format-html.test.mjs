@@ -71,6 +71,10 @@ describe('全体', () => {
     expect(format('<p>a​b</p>')).toContain('<p>ab</p>')
   })
 
+  it.each(['👩\u200D💻', 'می\u200Cخواهم'])('結合を制御する文字は残す: %s', text => {
+    expect(format(`<p>${text}</p>`)).toContain(`<p>${text}</p>`)
+  })
+
   it('head の前に空行を入れない', () => {
     expect(format('<html><head><title>t</title></head></html>')).not.toMatch(/\n\s*\n/)
   })

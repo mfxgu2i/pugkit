@@ -9,6 +9,8 @@ npm create pugkit-house@latest           # カレントディレクトリに作�
 npm create pugkit-house@latest my-site   # ./my-site に作成
 ```
 
+対話できない環境では、作成先が空でないと何も作らずに中止する。カレントディレクトリにファイルがあるときは、新しいディレクトリ名を渡す。
+
 テンプレートには共通レイアウトと派生レイアウト、Meta / Image / Icon / Breadcrumb mixin、FLOCSS の層に分けた Sass、スムーススクロールを載せた JS、`pugkit.config.mjs`、markuplint の設定が含まれる。依存は pugkit だけで、markuplint 自体は入らない（`pugkit check markup` を使うなら `npm i -D markuplint` で足す）。スキャフォールド後:
 
 ```sh

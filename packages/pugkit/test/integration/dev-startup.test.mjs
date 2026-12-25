@@ -212,10 +212,9 @@ describe('壊れたアセットがあるとき', () => {
 
 describe('監視の対象', () => {
   /**
-   * 除外の判定は絶対パス全体に当たる。「.」始まりを一律に除外すると、
-   * プロジェクトを「.」始まりのディレクトリに置いた人の監視が丸ごと死ぬ。
-   * public のドットファイル（.well-known 等）も、起動時にコピーされるのに
-   * 以後の変更だけ検知されない、という非対称になる。
+   * 除外の判定を絶対パスに当てると、プロジェクトを置いた場所の名前しだいで監視が丸ごと死ぬ。
+   * 「.」始まりを一律に除外すると、public のドットファイル（.well-known 等）が、
+   * 起動時にコピーされるのに以後の変更だけ検知されない、という非対称になる。
    */
   // start() は chokidar の初期走査の完了を待たない。待たずに書き込むと
   // 監視が始まる前の変更になり、イベントが届かないことがある
@@ -238,8 +237,25 @@ describe('監視の対象', () => {
     await expect.poll(async () => (await served()).trim(), WATCH_TIMEOUT).toBe('v2')
   })
 
-  it('「.」始まりのディレクトリに置いたプロジェクトでも監視できる', async () => {
-    const project = await createTempProject(minimalProjectFiles(), { prefix: '.pugkit-hidden-' })
+  it('node_modules と .git の中は監視しない', async () => {
+    const { project, watcher } = await startWatcher(
+      minimalProjectFiles({ 'src/node_modules/x/index.js': '', 'public/.git/HEAD': '', 'public/.gitkeep': '' })
+    )
+    await untilWatching(watcher)
+    const watched = Object.keys(watcher.watcher.getWatched())
+
+    expect(watched).toContain(project.path('src'))
+    expect(watched).not.toContain(project.path('src/node_modules'))
+    expect(watched).not.toContain(project.path('public/.git'))
+    expect(watcher.watcher.getWatched()[project.path('public')]).toContain('.gitkeep')
+  })
+
+  it.each([
+    '.pugkit-hidden-',
+    'example.github.io-',
+    'my-node_modules-'
+  ])('%s で始まるディレクトリに置いたプロジェクトでも監視できる', async prefix => {
+    const project = await createTempProject(minimalProjectFiles(), { prefix })
     const builder = await createTestBuilder(project.root, 'development')
     builder.context.config.server.port = 0
     const watcher = new FileWatcher(builder.context, runTaskOf(builder))

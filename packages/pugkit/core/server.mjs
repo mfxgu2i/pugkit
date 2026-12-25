@@ -47,7 +47,7 @@ export async function serverTask(context, options = {}) {
     extensions: ['html'],
     // dev では常に取り直させる。画像や SVG も差し替えた瞬間に反映したい
     setHeaders(res) {
-      res.setHeader('Cache-Control', 'no-cache')
+      res.setHeader('Cache-Control', 'no-store')
     }
   }
 

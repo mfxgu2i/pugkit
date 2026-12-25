@@ -46,6 +46,17 @@ describe('dev サーバーの配信', () => {
     expect(html).toContain('__pugkit_sse')
   })
 
+  it('戻る操作でも取り直させる（編集前の内容をブラウザの控えから出さない）', async () => {
+    const server = await startDevServer()
+    await writeFile(`${server.context.paths.output}/style.css`, '.a{}')
+
+    for (const path of ['/', '/style.css']) {
+      const res = await server.get(path)
+      expect(res.status).toBe(200)
+      expect(res.headers.get('cache-control')).toBe('no-store')
+    }
+  })
+
   it('存在しないページは 404 を返す', async () => {
     const server = await startDevServer()
     expect((await server.get('/nope.html')).status).toBe(404)

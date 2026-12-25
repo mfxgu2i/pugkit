@@ -23,7 +23,9 @@ _layout.pug
 
 ## ベースレイアウトの骨格
 
-ベースレイアウトは、先頭で定数ファイルと全ページで使う mixin を include し、`block vars` で `const metaData = META_DATA` を宣言する。`head` の先頭で `+Meta(metaData)` を呼び、`body` に `header`、`main`、`footer` を並べる。ヘッダーとフッターは `_templates/includes/` に分けて include する。
+ベースレイアウトは `doctype html` から書き始める。mixin の include を先に置くと、その mixin が出す `img` や `br` などの空要素だけが `/>` で閉じられ、ほかの箇所と表記が混ざる。
+
+続けて定数ファイルと全ページで使う mixin を include し、`block vars` で `const metaData = META_DATA` を宣言する。`head` の先頭で `+Meta(metaData)` を呼び、`body` に `header`、`main`、`footer` を並べる。ヘッダーとフッターは `_templates/includes/` に分けて include する。
 
 block は次の名前で切る。
 
@@ -42,7 +44,7 @@ block は次の名前で切る。
 
 `main` は block の外に置き、`block contents` だけを中に入れる。`main` にクラスを付けない。幅も背景も上下余白もセクション側が持つので、`main` に持たせるものがない。
 
-全ページで使う mixin の `include` はベースレイアウトの先頭にまとめる。そのレイアウトでしか使わない mixin は、使う派生レイアウトの `extends` の直後で include する。ページごとには include しない。
+全ページで使う mixin の `include` はベースレイアウトの `doctype html` の直後にまとめる。そのレイアウトでしか使わない mixin は、使う派生レイアウトの `extends` の直後で include する。ページごとには include しない。
 
 ## ページ定数は block append vars で渡す
 
