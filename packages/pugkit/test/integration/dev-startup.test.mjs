@@ -1,7 +1,9 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
+import net from 'node:net'
 import { FileWatcher } from '../../core/watcher.mjs'
 import { createTempProject, listFiles, minimalProjectFiles, createTestBuilder } from '../helpers/project.mjs'
 import { DEV_CACHE_MARKER } from '../../utils/file.mjs'
+import { serverAddress } from '../../config/defaults.mjs'
 
 /**
  * dev 起動時の初期化。
@@ -56,6 +58,23 @@ describe('dev サーバーの起動', () => {
     onTestFinished(() => watcher2.stop())
 
     expect(await listFiles(builder2.context.paths.outputRoot)).not.toContain('stale.css')
+  })
+
+  it('ポートが使用中なら、dev キャッシュを作り直す前に中止する', async () => {
+    const { project, context, watcher } = await startWatcher()
+    await watcher.stop()
+    await project.write({ [`${context.paths.outputRoot}/previous.css`]: 'body{}' })
+
+    const blocker = net.createServer()
+    await new Promise(resolve => blocker.listen(0, serverAddress(context.config).host, resolve))
+    onTestFinished(() => new Promise(resolve => blocker.close(resolve)))
+    const { port } = blocker.address()
+
+    const builder = await createTestBuilder(project.root, 'development')
+    builder.context.config.server.port = port
+
+    await expect(builder.watch()).rejects.toThrow(String(port))
+    expect(await listFiles(context.paths.outputRoot)).toContain('previous.css')
   })
 
   it('build の出力先には触れない', async () => {

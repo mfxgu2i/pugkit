@@ -472,11 +472,12 @@ describe('アセットの再生成', () => {
   }
 
   it.each([
-    ['onSassChange', 'sass', at('assets/css/style.scss')],
-    ['onScriptChange', 'script', at('assets/js/main.js')],
-    ['onSvgChange', 'svg', at('assets/img/logo.svg')],
-    ['onImageChange', 'image', at('assets/img/hero.jpg')]
-  ])('%s は %s タスクに変更ファイルを渡す', async (handler, task, filePath) => {
+    ['onSassChange', 'sass', 'assets/css/style.scss'],
+    ['onScriptChange', 'script', 'assets/js/main.js'],
+    ['onSvgChange', 'svg', 'assets/img/logo.svg'],
+    ['onImageChange', 'image', 'assets/img/hero.jpg']
+  ])('%s は %s タスクに変更ファイルを渡す', async (handler, task, relativePath) => {
+    const filePath = at(relativePath)
     const spy = createRunTaskSpy()
     watcher = new FileWatcher(context, spy.runTask)
 

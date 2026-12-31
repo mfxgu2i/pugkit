@@ -4,7 +4,7 @@ import { cleanDir } from '../utils/file.mjs'
 import { assertUniqueOutputs } from './output-conflicts.mjs'
 
 // ビルドの順序。同じ段のタスクは並列に走る。
-// Pug は Sass/Script の出力を参照するため中段に置く
+// Pug は、集めた幅を image が使い、同名の HTML を copy が上書きするので、どちらよりも先に置く
 const BUILD_PHASES = [['sass', 'script', 'sprite'], ['pug'], ['image', 'svg', 'copy']]
 
 /**

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { spawn } from 'node:child_process'
 import { createTempProject, minimalProjectFiles } from '../helpers/project.mjs'
 
@@ -51,18 +51,32 @@ function runUntilExit(source, timeoutMs = EXIT_TIMEOUT_MS) {
 describe('dev の停止', () => {
   it('close() しなければ終わらない（このテスト自身の妥当性の確認）', async () => {
     const project = await createTempProject(minimalProjectFiles())
-
-    const result = await runUntilExit(
-      `
+    const child = spawn(
+      process.execPath,
+      [
+        '--input-type=module',
+        '-e',
+        `
       import { createBuilder } from '${ENTRY}'
       const builder = await createBuilder(${JSON.stringify(project.root)}, 'development')
       builder.context.config.server.port = 0
       await builder.watch()
-    `,
-      1500
+      process.send('started', () => process.disconnect())
+    `
+      ],
+      { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] }
     )
+    const exited = new Promise(resolve => child.once('exit', code => resolve(`exit ${code}`)))
+    onTestFinished(() => {
+      child.kill('SIGKILL')
+      return exited
+    })
 
-    expect(result).toBe('timeout')
+    // 起動し終える前から計ると、起動が遅いだけでも「終わらない」に見える
+    expect(await Promise.race([new Promise(resolve => child.once('message', resolve)), exited])).toBe('started')
+
+    const stillRunning = new Promise(resolve => setTimeout(resolve, 1000, 'running'))
+    expect(await Promise.race([exited, stillRunning])).toBe('running')
   })
 
   // 2周するので「1周目の close() が効いていること」も同時に確かめられる

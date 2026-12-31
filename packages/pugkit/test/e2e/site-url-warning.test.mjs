@@ -101,7 +101,7 @@ html
     expect(linesMatching(logs, /siteUrl/)).toEqual([])
   })
 
-  it('build の --site-url で指定すれば知らせない', async () => {
+  it('createBuilder の引数で siteUrl を指定すれば知らせない', async () => {
     const logs = captureLogs()
     const project = await createTempProject(projectFiles('export default {}\n'))
     const { createBuilder } = await import('../../index.mjs')

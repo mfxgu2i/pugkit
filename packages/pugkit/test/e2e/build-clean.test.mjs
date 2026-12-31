@@ -56,6 +56,22 @@ describe('消してはいけない場所を outDir にしたとき', () => {
   })
 })
 
+describe('出力先が衝突しているとき', () => {
+  it('中止し、前回の成果物を残す', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>\n'
+    const project = await createTempProject({
+      ...minimalProjectFiles(),
+      'src/logo.svg': svg,
+      'public/logo.svg': svg,
+      'dist/previous.html': '<html>previous</html>'
+    })
+
+    await expect(build(project.root)).rejects.toThrow('logo.svg')
+
+    expect(await listFiles(project.path('dist'))).toEqual(['previous.html'])
+  })
+})
+
 describe('廃止された build.clean', () => {
   // 設定が残っていても効かない。作り直しを止める手段はもう無い
   it('指定されていても出力ディレクトリを作り直す', async () => {
